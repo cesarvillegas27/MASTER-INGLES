@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inglés desde cero</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF2F6;--card:#FFFFFF;--ink:#14304A;--mut:#5B7189;--acc:#E5A100;--teal:#167A8B;--line:#D3DEE8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1E2D;--card:#162A3E;--ink:#E6EEF5;--mut:#9DB2C6;--acc:#F2B632;--teal:#5CC3D3;--line:#29415A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1E2D;--card:#162A3E;--ink:#E6EEF5;--mut:#9DB2C6;--acc:#F2B632;--teal:#5CC3D3;--line:#29415A;color-scheme:dark}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line);padding:.7rem 1rem .6rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;max-width:760px;margin:0 auto}
+h1{font-size:1.35rem;margin:0}
+.speed{border:2px solid var(--teal);background:transparent;color:var(--teal);border-radius:999px;padding:.3rem .8rem;font:inherit;font-weight:700;cursor:pointer}
+.speed[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+nav{display:flex;gap:.4rem;overflow-x:auto;max-width:760px;margin:.6rem auto 0;padding-bottom:.2rem}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.45rem .85rem;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:1rem}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:.7rem .9rem;border-radius:0 8px 8px 0;margin:0 0 .5rem}
+h2{font-size:1.05rem;margin:1.4rem 0 .5rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+h2 button{border:1px solid var(--acc);background:transparent;color:var(--ink);border-radius:999px;padding:.25rem .7rem;font:inherit;font-size:.9rem;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.5rem}
+.grid.one{grid-template-columns:1fr}
+.r{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);color:inherit;padding:.6rem .8rem .6rem 2.4rem;border-radius:10px;font:inherit;position:relative;cursor:pointer}
+.r::before{content:"";position:absolute;left:.9rem;top:.95rem;border-left:11px solid var(--teal);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.r:focus-visible,nav button:focus-visible,.speed:focus-visible,h2 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.r.on{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.one .r:nth-child(even){margin-left:1.2rem;width:calc(100% - 1.2rem)}
+.en{font-weight:700;font-size:1.1rem}
+.p{color:var(--teal);font-size:.95rem;font-weight:700}
+.s{color:var(--mut);font-size:.9rem}
+#sq{display:block;width:100%;max-width:760px;margin:.6rem auto 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font:inherit}
+#sq:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:.7rem .8rem;font:inherit;resize:vertical}
+.go{margin-top:.6rem;border:0;background:var(--acc);color:#14213A;border-radius:10px;padding:.65rem 1.4rem;font:inherit;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.6}.go:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h2 span button{margin-left:.4rem}
+footer{color:var(--mut);font-size:.85rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Inglés desde cero</h1><button class="speed" id="sp" aria-pressed="false">Lento</button></div>
+  <input id="sq" type="search" autocomplete="off" placeholder="Buscar en inglés o español (ej.: mother, madre, jelou)" aria-label="Buscar">
+  <nav id="nav" aria-label="Secciones"></nav>
+</header>
+<main id="app"></main>
+<script>
+const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const LP="éi,bi,si,di,i,ef,yi,éich,ái,yéi,kéi,el,em,en,óu,pi,kiú,ar,es,ti,iú,vi,dábol iú,eks,uái,zi".split(",");
+const LE="apple,ball,cat,dog,egg,fish,game,house,ice,juice,key,lemon,milk,name,orange,pen,queen,red,sun,tea,umbrella,voice,water,box,yes,zero".split(",");
+const LS="ay,bee,see,dee,ee,eff,gee,aitch,eye,jay,kay,el,em,en,oh,pee,cue,are,ess,tee,you,vee,double you,ex,why,zee".split(",");
+const abc=L.map((c,i)=>c+"|"+LP[i]+"|ej.: "+LE[i]+"|"+LS[i]);
+const T=[
+{t:"Saludos",n:"Toca cualquier frase para oírla. La línea verde muestra cómo suena leída en español; es aproximada, así que confía en el audio.",g:[
+["Saludar",["Hello|jelóu|Hola","Hi|jái|Hola (informal)","Good morning|gud mórnin|Buenos días","Good afternoon|gud afternún|Buenas tardes","Good evening|gud ívnin|Buenas noches (al llegar)","Good night|gud náit|Buenas noches (al despedirse)"]],
+["Preguntar cómo estás",["How are you?|jáu ar iú|¿Cómo estás?","I’m fine, thank you.|áim fáin, zenk iú|Estoy bien, gracias.","I’m great!|áim gréit|¡Estoy genial!","Not bad.|not bad|No está mal.","And you?|and iú|¿Y tú?"]],
+["Despedirse",["Goodbye|gudbái|Adiós","Bye|bái|Chao","See you later.|sí iú léiter|Hasta luego.","See you tomorrow.|sí iú tumórou|Hasta mañana.","Take care.|téik ker|Cuídate."]],
+["Cortesía",["Please|plíis|Por favor","Thank you|zenk iú|Gracias","You’re welcome.|iór uélcom|De nada.","Sorry|sóri|Lo siento","Excuse me|iskiús mi|Disculpa / Con permiso","Nice to meet you.|náis tu mít iú|Mucho gusto."]]
+]},
+{t:"Pronunciación",n:"El inglés no se lee como se escribe. Primero escucha, luego repite en voz alta. Si va muy rápido, activa el modo Lento arriba.",g:[
+["Alfabeto (deletrear)",abc],
+["Sonidos difíciles",["think|zink|th: lengua entre los dientes","this|dis|th sonora: la lengua vibra","she|shi|sh: como pedir silencio, shhh","cheese|chiis|ch: como en «chico»","job|yob|j: una «y» fuerte","house|jaus|h: soplo suave, como una j suave","very|véri|v: dientes de arriba sobre el labio","water|uóter|w: como una «u» rápida","ship, sheep|ship, shiip|i corta frente a i larga"]],
+["Se escribe distinto a como suena",["know|nóu|la k no se pronuncia","write|ráit|la w no se pronuncia","listen|lísen|la t no se pronuncia","Wednesday|uénsdei|la d no se pronuncia","island|áilend|la s no se pronuncia","people|pípol|se escribe raro, suena fácil","enough|inóf|gh suena como f","through|zru|gh no se pronuncia","beautiful|biútiful|tres sílabas","friend|frend|la i no se pronuncia"]]
+]},
+{t:"Familia",n:"Mom y dad se usan a diario; mother y father son más formales.",g:[
+["Miembros",["family|fámili|familia","mother, mom|máder, mom|madre, mamá","father, dad|fáder, dad|padre, papá","parents|pérents|padres","sister|síster|hermana","brother|bráder|hermano","son|san|hijo","daughter|dóter|hija","grandmother|gránmader|abuela","grandfather|grándfader|abuelo","grandparents|grándperents|abuelos","aunt|ant|tía","uncle|ánkol|tío","cousin|cásin|primo, prima","nephew|néfiu|sobrino","niece|niis|sobrina","wife|uáif|esposa","husband|jásband|esposo","baby|béibi|bebé","friend|frend|amigo, amiga"]],
+["Frases",["This is my mother.|dis is mai máder|Ella es mi mamá.","I have two brothers.|ai jav tu bráders|Tengo dos hermanos.","Do you have any sisters?|du iú jav éni sísters|¿Tienes hermanas?","I live with my family.|ai liv uíz mai fámili|Vivo con mi familia.","He is my best friend.|ji is mai best frend|Él es mi mejor amigo."]]
+]},
+{t:"Básicos",n:"Con estas palabras ya armas frases: I + verbo + algo. Ejemplo: I want water.",g:[
+["Pronombres",["I|ái|yo","you|iú|tú, usted","he|ji|él","she|shi|ella","it|it|eso (cosas y animales)","we|uí|nosotros","they|déi|ellos"]],
+["Verbo to be (ser, estar)",["I am|ái am|yo soy, estoy","you are|iú ar|tú eres, estás","he is|ji is|él es, está","she is|shi is|ella es, está","we are|uí ar|somos, estamos","they are|déi ar|son, están"]],
+["Colores",["red|red|rojo","blue|blu|azul","green|griin|verde","yellow|iélou|amarillo","black|blak|negro","white|uáit|blanco","orange|óring|naranja","pink|pink|rosado"]],
+["Días de la semana",["Monday|móndei|lunes","Tuesday|tiúsdei|martes","Wednesday|uénsdei|miércoles","Thursday|zérsdei|jueves","Friday|fráidei|viernes","Saturday|sáterdei|sábado","Sunday|sóndei|domingo"]],
+["Preguntas",["What|uat|qué","Where|uer|dónde","When|uen|cuándo","Who|ju|quién","Why|uái|por qué","How|jáu|cómo","How much|jáu mach|cuánto cuesta"]],
+["Verbos comunes",["have|jav|tener","go|góu|ir","want|uont|querer","like|láik|gustar","need|niid|necesitar","eat|iit|comer","drink|drink|beber","work|uerk|trabajar","study|stádi|estudiar","live|liv|vivir","speak|spiik|hablar","know|nóu|saber, conocer","see|sii|ver","understand|anderstánd|entender","learn|lern|aprender"]]
+]},
+{t:"Conversación",n:"Memoriza estas frases completas: son las que más se usan para empezar a hablar.",g:[
+["Primer encuentro",["Hello! How are you?||¡Hola! ¿Cómo estás?","I’m fine, thank you. And you?||Estoy bien, gracias. ¿Y tú?","I’m good. What’s your name?||Estoy bien. ¿Cómo te llamas?","My name is Ana. Nice to meet you.||Me llamo Ana. Mucho gusto.","Nice to meet you too. Where are you from?||Igualmente. ¿De dónde eres?","I’m from Peru. And you?||Soy de Perú. ¿Y tú?"],"d"],
+["Presentarte",["What’s your name?|uats ior néim|¿Cómo te llamas?","My name is …|mai néim is|Me llamo …","Where are you from?|uer ar iú from|¿De dónde eres?","I’m from Peru.|áim from perú|Soy de Perú.","I work with data.|ai uerk uíz déita|Trabajo con datos.","I’m learning English.|áim lérnin ínglish|Estoy aprendiendo inglés.","How old are you?|jáu old ar iú|¿Cuántos años tienes?","Do you speak Spanish?|du iú spiik spánish|¿Hablas español?","A little.|a lítol|Un poco."]],
+["Cuando no entiendes",["Can you repeat that, please?|kan iú ripít dat plíis|¿Puedes repetir, por favor?","Speak slowly, please.|spiik slóuli plíis|Habla despacio, por favor.","I don’t understand.|ai dóunt anderstánd|No entiendo.","What does this mean?|uat das dis miin|¿Qué significa esto?","How do you say «mesa» in English?|jáu du iú sei mesa in ínglish|¿Cómo se dice «mesa» en inglés?","How do you spell that?|jáu du iú spel dat|¿Cómo se deletrea?"]],
+["Situaciones del día a día",["Where is the bathroom?|uer is da báthrum|¿Dónde está el baño?","How much is it?|jáu mach is it|¿Cuánto cuesta?","I need help.|ai niid jelp|Necesito ayuda.","I would like some water, please.|ai wud láik sam uóter plíis|Quisiera agua, por favor.","Can I pay by card?|kan ai péi bai kard|¿Puedo pagar con tarjeta?","Yes / No / Maybe|ies / nóu / méibi|Sí / No / Quizás"]]
+]}
+];
+const O="uán,tu,zrii,for,fáiv,siks,séven,éit,náin".split(","),OW="one,two,three,four,five,six,seven,eight,nine".split(","),
+TE="ten|ten,eleven|ilében,twelve|tuélv,thirteen|zertíin,fourteen|fortíin,fifteen|fiftíin,sixteen|sikstíin,seventeen|seventíin,eighteen|eitíin,nineteen|naintíin".split(","),
+TW="twenty|tuénti,thirty|zérti,forty|fórti,fifty|fífti,sixty|síksti,seventy|séventi,eighty|éiti,ninety|náinti".split(",");
+const g1=["zero|síro|0"];OW.forEach((w,i)=>g1.push(w+"|"+O[i]+"|"+(i+1)));g1.push("ten|ten|10");
+const g2=TE.slice(1).map((x,i)=>{const [w,p]=x.split("|");return w+"|"+p+"|"+(11+i)});
+const NG=[["0 al 10",g1],["11 al 19",g2]];
+TW.forEach((x,k)=>{const [w,p]=x.split("|"),b=(k+2)*10,it=[w+"|"+p+"|"+b];OW.forEach((o,i)=>it.push(w+"-"+o+"|"+p+" "+O[i]+"|"+(b+i+1)));NG.push([b+" al "+(b+9),it])});
+NG.push(["100",["one hundred|uán jóndred|100"]]);
+T.splice(3,0,{t:"Números",n:"Del 13 al 19 el acento va al final (zertíin); en las decenas, al inicio (zérti). Ojo: forty se escribe sin u. Del 21 al 99 se une decena y unidad con guion: twenty-one.",g:NG});
+T.splice(5,0,{t:"Adjetivos",n:"Los adjetivos van antes del sustantivo y no cambian por género ni número: a big house, big houses. Con el verbo to be: She is happy.",g:[
+["Tamaño y forma",["big|big|grande","small|smol|pequeño","huge|jiuch|enorme","tiny|táini|diminuto","tall|tol|alto","short|short|bajo, corto","long|long|largo","wide|uáid|ancho","narrow|nárou|angosto","fat|fat|gordo","thin|zin|delgado","heavy|jévi|pesado","light|láit|ligero","round|ráund|redondo","flat|flat|plano"]],
+["Edad y cantidad",["old|old|viejo","young|yong|joven","new|niu|nuevo","many|méni|muchos","few|fiu|pocos","full|ful|lleno","empty|émpti|vacío","whole|jóul|entero"]],
+["Calidad y valor",["good|gud|bueno","bad|bad|malo","great|gréit|genial","excellent|ékselent|excelente","terrible|térribol|terrible","easy|ísi|fácil","difficult|dífikolt|difícil","hard|jard|duro, difícil","soft|soft|suave","important|impórtant|importante","useful|iúsful|útil","right|ráit|correcto","wrong|rong|incorrecto","true|tru|verdadero","false|fols|falso","free|frii|gratis, libre","cheap|chiip|barato","expensive|ikspénsiv|caro","rich|rich|rico","poor|pur|pobre"]],
+["Sentimientos y estado",["happy|jápi|feliz","sad|sad|triste","angry|ángri|enojado","tired|táierd|cansado","hungry|jóngri|con hambre","thirsty|zérsti|con sed","afraid|afréid|asustado","nervous|nérvos|nervioso","excited|iksáitid|emocionado","bored|bord|aburrido","worried|uérid|preocupado","proud|práud|orgulloso","calm|kam|tranquilo","surprised|serpráisd|sorprendido","sick|sik|enfermo","healthy|jélzi|sano","ready|rédi|listo","sure|shur|seguro","busy|bísi|ocupado"]],
+["Personalidad",["kind|káind|amable","nice|náis|simpático","friendly|fréndli|amistoso","polite|poláit|educado","rude|rud|grosero","funny|fóni|gracioso","serious|sírios|serio","smart|smart|inteligente","lazy|léisi|flojo","honest|ónest|honesto","shy|shái|tímido","brave|bréiv|valiente","generous|yéneros|generoso","patient|péishent|paciente","creative|kriéitiv|creativo"]],
+["Aspecto",["beautiful|biútiful|hermoso","pretty|príti|bonito","handsome|jánsom|guapo (hombre)","cute|kiut|lindo, tierno","ugly|ógli|feo","clean|kliin|limpio","dirty|dérti|sucio","strong|strong|fuerte","weak|uiik|débil","fast|fast|rápido","slow|slóu|lento"]],
+["Clima y temperatura",["hot|jot|caliente, caluroso","cold|kold|frío","warm|uorm|tibio","cool|kul|fresco","sunny|sóni|soleado","rainy|réini|lluvioso","cloudy|kláudi|nublado","windy|uíndi|ventoso","wet|uet|mojado","dry|drai|seco"]],
+["Sabores, sonidos y luz",["sweet|suiit|dulce","sour|sáuer|agrio","bitter|bíter|amargo","salty|sólti|salado","spicy|spáisi|picante","delicious|dilíshes|delicioso","tasty|téisti|sabroso","fresh|fresh|fresco","loud|láud|ruidoso","quiet|kuáiet|callado","bright|bráit|brillante","dark|dark|oscuro"]],
+["Opinión y descripción",["interesting|ínterestin|interesante","boring|bórin|aburrido","exciting|iksáitin|emocionante","famous|féimos|famoso","popular|pópiuler|popular","special|spéshal|especial","different|dífrent|diferente","same|séim|mismo","similar|símiler|parecido","possible|pósibol|posible","impossible|impósibol|imposible","necessary|nésaseri|necesario","dangerous|déinyeros|peligroso","safe|séif|seguro (sin peligro)","open|óupen|abierto","closed|klóusd|cerrado","late|léit|tarde","early|érli|temprano","first|ferst|primero","last|last|último","next|nekst|siguiente","only|ónli|único","other|óder|otro"]],
+["Nacionalidades (con mayúscula)",["Peruvian|periúvian|peruano","American|amérikan|estadounidense","Spanish|spánish|español","English|ínglish|inglés","French|french|francés","Chinese|chainíis|chino","Brazilian|brasílian|brasileño","Mexican|méksikan|mexicano"]],
+["Comparar",["bigger|bíger|más grande","the biggest|da bíguest|el más grande","more beautiful|mor biútiful|más hermoso","the most beautiful|da móust biútiful|el más hermoso","better|béter|mejor","the best|da best|el mejor","worse|uers|peor","the worst|da uerst|el peor"]],
+["En una frase",["She is very tall.|shi is véri tol|Ella es muy alta.","This food is delicious.|dis fud is dilíshes|Esta comida está deliciosa.","I’m tired today.|áim táierd tudéi|Hoy estoy cansado.","It’s a beautiful day.|its a biútiful déi|Es un día hermoso.","English is not difficult.|ínglish is not dífikolt|El inglés no es difícil."]]
+]});
+const X=(t,n,g)=>({t,n,g});
+const NT1=[
+X("Preguntas","Las palabras de pregunta van al inicio de la frase: Where do you live?",[
+["Palabras clave",["What|uat|qué","Where|uer|dónde","When|uen|cuándo","Who|ju|quién","Whose|jus|de quién","Why|uái|por qué","Because|bikós|porque (para responder)","Which|uích|cuál","How|jáu|cómo","How much|jáu mach|cuánto (incontables, precio)","How many|jáu méni|cuántos","How old|jáu old|qué edad","How long|jáu long|cuánto tiempo","How often|jáu ófen|con qué frecuencia","What time|uat táim|a qué hora"]],
+["Preguntas listas para usar",["What is your name?|uat is ior néim|¿Cuál es tu nombre?","Where do you live?|uer du iú liv|¿Dónde vives?","When is your birthday?|uen is ior bérzdei|¿Cuándo es tu cumpleaños?","Who is that?|ju is dat|¿Quién es?","Why are you late?|uái ar iú léit|¿Por qué llegas tarde?","Which one do you want?|uích uan du iú uant|¿Cuál quieres?","How do you say this?|jáu du iú séi dis|¿Cómo se dice esto?","What time is it?|uat táim is it|¿Qué hora es?","Do you like it?|du iú láik it|¿Te gusta?","Can you help me?|kan iú jelp mi|¿Puedes ayudarme?","Is it far?|is it far|¿Está lejos?"]]
+]),
+X("Pronombres","Los pronombres reemplazan a las personas o cosas. Siempre se dice el sujeto: I am, no solo am.",[
+["Sujeto",["I|ái|yo","you|iú|tú, usted, ustedes","he|ji|él","she|shi|ella","it|it|eso (cosas y animales)","we|uí|nosotros","they|déi|ellos, ellas"]],
+["Objeto",["me|mi|me, a mí","you|iú|te, a ti","him|jim|lo, a él","her|jer|la, a ella","it|it|lo, la (cosas)","us|as|nos","them|dem|los, las"]],
+["Posesivos",["my|mai|mi","your|ior|tu, su","his|jis|su (de él)","her|jer|su (de ella)","its|its|su (de cosa)","our|áuer|nuestro","their|der|su (de ellos)"]],
+["Este, ese, aquí, allí",["this|dis|este, esto","that|dat|ese, aquel","these|diis|estos","those|dóus|esos, aquellos","here|jíer|aquí","there|der|allí"]],
+["Verbo to be (ser, estar)",["I am|ái am|yo soy, estoy","you are|iú ar|tú eres, estás","he is|ji is|él es, está","she is|shi is|ella es, está","it is|it is|es, está (cosas)","we are|uí ar|somos, estamos","they are|déi ar|son, están","I’m|áim|yo soy, estoy (corto)","you’re|ior|tú eres, estás (corto)","he’s|jis|él es, está (corto)","she’s|shis|ella es, está (corto)","it’s|its|es, está (corto)","we’re|uíer|somos, estamos (corto)","they’re|der|son, están (corto)"]]
+]),
+X("Cosas","Objetos del día a día. Toca para escuchar.",[
+["En casa",["house|jáus|casa","door|dor|puerta","window|uíndou|ventana","table|téibol|mesa","chair|cher|silla","bed|bed|cama","kitchen|kíchen|cocina","bathroom|báthrum|baño","room|rum|cuarto","floor|flor|piso","wall|uol|pared","lamp|lamp|lámpara","key|kii|llave","mirror|mírer|espejo"]],
+["Objetos personales",["phone|fóun|teléfono","computer|kompiúter|computadora","bag|bag|bolsa","wallet|uólet|billetera","watch|uoch|reloj","glasses|glásis|lentes","umbrella|ambréla|paraguas","money|máni|dinero","card|kard|tarjeta","book|buk|libro","pen|pen|lapicero","pencil|pénsil|lápiz","notebook|nóutbuk|cuaderno","paper|péiper|papel","ticket|tíket|boleto"]],
+["Ropa",["shirt|shert|camisa","pants|pants|pantalón","shoes|shuus|zapatos","sneakers|sníkers|zapatillas","socks|soks|medias","jacket|yákit|chaqueta","dress|dres|vestido","hat|jat|gorro, sombrero"]],
+["Comida y bebida",["water|uóter|agua","bread|bred|pan","rice|ráis|arroz","chicken|chíkin|pollo","meat|miit|carne","fish|fish|pescado","egg|eg|huevo","milk|milk|leche","cheese|chiis|queso","soup|sup|sopa","salad|sálad|ensalada","coffee|kófi|café","tea|ti|té","juice|yus|jugo"]],
+["Ciudad y trabajo",["car|kar|carro","bus|bas|bus","street|striit|calle","school|skul|colegio","store|stor|tienda","hospital|jóspital|hospital","bank|bank|banco","park|park|parque","office|ófis|oficina","factory|fáktori|fábrica"]]
+]),
+X("Colores","Los colores van antes del sustantivo: a red car.",[
+["Colores",["red|red|rojo","blue|blu|azul","green|griin|verde","yellow|iélou|amarillo","black|blak|negro","white|uáit|blanco","orange|óring|naranja","pink|pink|rosado","purple|pérpol|morado","brown|bráun|marrón","gray|grei|gris","gold|gold|dorado","silver|sílver|plateado","beige|béich|beige","light blue|láit blu|celeste","dark green|dark griin|verde oscuro"]],
+["Frases",["What’s your favorite color?|uats ior féivorit kóler|¿Cuál es tu color favorito?","My favorite color is blue.|mai féivorit kóler is blu|Mi color favorito es el azul.","I like the red shirt.|ai láik da red shert|Me gusta la camisa roja."]]
+]),
+X("Animales","Toca para escuchar el nombre de cada animal.",[
+["Mascotas",["dog|dog|perro","cat|kat|gato","bird|berd|pájaro","fish|fish|pez","rabbit|rábit|conejo","hamster|jámster|hámster","turtle|térol|tortuga"]],
+["Granja",["cow|káu|vaca","horse|jors|caballo","pig|pig|cerdo","sheep|shiip|oveja","goat|góut|cabra","chicken|chíkin|gallina","duck|dak|pato","donkey|dónki|burro"]],
+["Salvajes",["lion|láien|león","tiger|táiger|tigre","elephant|élefant|elefante","monkey|mónki|mono","bear|ber|oso","wolf|uulf|lobo","fox|foks|zorro","giraffe|yiráf|jirafa","snake|snéik|serpiente","frog|frog|rana"]],
+["Aire, mar e insectos",["eagle|íigol|águila","owl|aul|búho","butterfly|báterflai|mariposa","bee|bii|abeja","ant|ant|hormiga","spider|spáider|araña","whale|uéil|ballena","shark|shark|tiburón","dolphin|dólfin|delfín"]]
+]),
+X("Frutas","Fruta en inglés es fruit. Para varias: apples, bananas.",[
+["Frutas",["apple|ápol|manzana","banana|banána|plátano","orange|óring|naranja","tangerine|tanyerín|mandarina","grape|gréip|uva","strawberry|stróberi|fresa","watermelon|uótermelon|sandía","pineapple|páinapol|piña","mango|mángou|mango","lemon|lémon|limón","pear|per|pera","peach|piich|durazno","cherry|chéri|cereza","papaya|papáia|papaya","avocado|avokádou|palta, aguacate","coconut|kóukonat|coco","melon|mélon|melón","blueberry|blúberi|arándano","plum|plam|ciruela","passion fruit|páshon frut|maracuyá","pomegranate|pómgranet|granada","kiwi|kíui|kiwi"]],
+["Frases",["I like apples.|ai láik ápols|Me gustan las manzanas.","Do you want a banana?|du iú uant a banána|¿Quieres un plátano?","The mango is sweet.|da mángou is suiit|El mango es dulce."]]
+]),
+X("Verbos","Casi siempre: sujeto + verbo + algo. Ejemplo: I eat rice.",[
+["Más usados",["be|bi|ser, estar","have|jav|tener","do|du|hacer","go|góu|ir","come|kam|venir","get|guet|conseguir, obtener","make|méik|hacer, fabricar","take|téik|tomar, llevar","give|giv|dar","put|put|poner","say|sei|decir","tell|tel|contar, decir","ask|ask|preguntar","answer|ánser|responder","use|ius|usar"]],
+["Mente y emociones",["know|nóu|saber, conocer","think|zink|pensar","want|uont|querer","need|niid|necesitar","like|láik|gustar","love|lov|amar","understand|anderstánd|entender","remember|rimémber|recordar","forget|forguét|olvidar","learn|lern|aprender","teach|tiich|enseñar","believe|bilíiv|creer"]],
+["Sentidos y comunicación",["see|sii|ver","look|luk|mirar","watch|uoch|observar","hear|jíer|oír","listen|lísen|escuchar","speak|spiik|hablar","talk|tok|conversar","read|riid|leer","write|ráit|escribir","call|kol|llamar","help|jelp|ayudar"]],
+["Día a día",["eat|iit|comer","drink|drink|beber","sleep|sliip|dormir","wake up|ueik ap|despertar","wash|uosh|lavar","cook|kuk|cocinar","clean|kliin|limpiar","work|uerk|trabajar","study|stádi|estudiar","play|plei|jugar","walk|uok|caminar","run|ran|correr","sit|sit|sentarse","stand|stand|pararse","open|óupen|abrir","close|klóus|cerrar","buy|bai|comprar","pay|pei|pagar","sell|sel|vender","live|liv|vivir","wait|ueit|esperar","start|start|empezar","finish|fínish|terminar","travel|trável|viajar","sing|sing|cantar","dance|dans|bailar"]],
+["Pasado de verbos irregulares",["went|uent|fui (go)","had|jad|tuve (have)","did|did|hice (do)","saw|so|vi (see)","ate|eit|comí (eat)","took|tuk|tomé (take)","came|kéim|vine (come)","made|méid|hice (make)","said|sed|dije (say)","bought|bot|compré (buy)"]]
+])
+];
+const NT2=[
+X("Personalidades","Para describir a alguien: He is kind. She is very organized.",[
+["Positivas",["kind|káind|amable","friendly|fréndli|amistoso","honest|ónest|honesto","brave|bréiv|valiente","polite|poláit|educado","patient|péishent|paciente","generous|yéneros|generoso","funny|fóni|gracioso","smart|smart|inteligente","creative|kriéitiv|creativo","responsible|rispónsibol|responsable","hardworking|jardúerkin|trabajador","loyal|lóial|leal","confident|kónfident|seguro de sí mismo","humble|jómbol|humilde","optimistic|optimístik|optimista","organized|órganaizd|ordenado","calm|kam|tranquilo","curious|kiúrios|curioso","reliable|riláiabol|confiable"]],
+["Negativas",["lazy|léisi|flojo","rude|rud|grosero","selfish|sélfish|egoísta","arrogant|árogant|arrogante","stubborn|stóbern|terco","impatient|impéishent|impaciente","jealous|yélos|celoso","dishonest|disónest|deshonesto","pessimistic|pesimístik|pesimista","disorganized|disórganaizd|desordenado","stingy|stínyi|tacaño"]],
+["Ni buenas ni malas",["shy|shái|tímido","quiet|kuáiet|callado","talkative|tókativ|hablador","sensitive|sénsitiv|sensible","serious|sírios|serio"]],
+["Frases",["He is very kind.|ji is véri káind|Él es muy amable.","She is a hardworking person.|shi is a jardúerkin pérson|Ella es una persona trabajadora.","I’m a little shy.|áim a lítol shái|Soy un poco tímido.","What is he like?|uat is ji láik|¿Cómo es él (de carácter)?"]]
+]),
+X("Fechas y edades","Días y meses se escriben con mayúscula en inglés: Monday, March.",[
+["Días de la semana",["Monday|móndei|lunes","Tuesday|tiúsdei|martes","Wednesday|uénsdei|miércoles","Thursday|zérsdei|jueves","Friday|fráidei|viernes","Saturday|sáterdei|sábado","Sunday|sóndei|domingo","weekend|uíkend|fin de semana"]],
+["Meses del año",["January|yániueri|enero","February|fébrueri|febrero","March|march|marzo","April|éipril|abril","May|mei|mayo","June|yun|junio","July|yulái|julio","August|ógost|agosto","September|septémber|septiembre","October|október|octubre","November|novémber|noviembre","December|disémber|diciembre"]],
+["Tiempo y estaciones",["yesterday|iésterdei|ayer","today|tudéi|hoy","tomorrow|tumórou|mañana","week|uiik|semana","month|monz|mes","year|ier|año","birthday|bérzdei|cumpleaños","spring|spring|primavera","summer|sámer|verano","autumn|ótom|otoño","winter|uínter|invierno"]],
+["Números ordinales (para fechas)",["1st first|ferst|primero","2nd second|sékond|segundo","3rd third|zerd|tercero","4th fourth|forz|cuarto","5th fifth|fifz|quinto","6th sixth|siksz|sexto","7th seventh|sévenz|séptimo","8th eighth|éitz|octavo","9th ninth|náinz|noveno","10th tenth|tenz|décimo","12th twelfth|tuélfz|doce","20th twentieth|tuéntiez|veinte","21st twenty-first|tuénti ferst|veintiuno","30th thirtieth|zértiez|treinta"]],
+["Decir fechas",["What’s the date today?|uats da déit tudéi|¿Qué fecha es hoy?","Today is November 19th.|tudéi is novémber naintíinz|Hoy es 19 de noviembre.|Today is November nineteenth.","My birthday is in May.|mai bérzdei is in mei|Mi cumpleaños es en mayo.","The meeting is on Monday.|da mítin is on móndei|La reunión es el lunes.","2026|tuénti tuénti siks|el año 2026|twenty twenty-six","1998|naintíin náinti éit|el año 1998|nineteen ninety-eight"]],
+["Edades",["How old are you?|jáu old ar iú|¿Cuántos años tienes?","I’m twenty-five years old.|áim tuénti fáiv íers old|Tengo 25 años.","He is ten years old.|ji is ten íers old|Él tiene 10 años.","baby|béibi|bebé","child|cháild|niño","children|chíldren|niños","teenager|tíineiyer|adolescente","adult|adólt|adulto","middle-aged|mídol éiyd|de mediana edad","elderly|élderli|persona mayor"]]
+]),
+X("Lugares","Preposiciones de lugar: dicen dónde está algo. The book is on the table.",[
+["Dónde está",["in|in|en, dentro de","on|on|sobre, encima","at|at|en (lugar puntual)","under|ónder|debajo de","above|abóv|por encima de","below|bilóu|por debajo de","next to|nekst tu|al lado de","beside|bisáid|junto a","between|bituíin|entre","behind|bijáind|detrás de","in front of|in front ov|delante de","opposite|ópozit|frente a","near|nier|cerca de","far from|far from|lejos de","inside|insáid|dentro","outside|autsáid|fuera","around|aráund|alrededor de"]],
+["Direcciones",["left|left|izquierda","right|ráit|derecha","straight|stréit|derecho","turn left|tern left|gira a la izquierda","turn right|tern ráit|gira a la derecha","go straight|góu stréit|sigue derecho","corner|kórner|esquina","block|blok|cuadra","here|jíer|aquí","there|der|allí","north|norz|norte","south|sáuz|sur","east|iist|este","west|uest|oeste"]],
+["Frases",["The book is on the table.|da buk is on da téibol|El libro está sobre la mesa.","The cat is under the chair.|da kat is ónder da cher|El gato está debajo de la silla.","The bank is next to the school.|da bank is nekst tu da skul|El banco está al lado del colegio.","The park is in front of the hospital.|da park is in front ov da jóspital|El parque está frente al hospital.","Where is the station?|uer is da stéishon|¿Dónde está la estación?","It’s on the left.|its on da left|Está a la izquierda.","It’s near here.|its nier jíer|Está cerca de aquí."]]
+])
+];
+T.splice(T.findIndex(x=>x.t==="Básicos"),1);
+const ai=T.findIndex(x=>x.t==="Adjetivos");T.splice(ai+1,0,...NT2);T.splice(ai,0,...NT1);
+T.push({t:"Traductor",tr:true});
+function tool(app){
+  app.innerHTML='<p class="note">Escribe una palabra, frase o diálogo completo, en español o en inglés. Siempre te lo devuelvo escrito en inglés, con pronunciación y audio.</p><textarea id="q" rows="4" placeholder="Ej.: ¿Dónde queda el baño?  /  Where is the bathroom?"></textarea><button class="go" id="go">Traducir</button><div id="out"></div>';
+  const q=document.getElementById("q"),out=document.getElementById("out"),go=document.getElementById("go");
+  go.onclick=async()=>{
+    const txt=q.value.trim();if(!txt)return;
+    out.innerHTML='<p class="note">Traduciendo…</p>';go.disabled=true;
+    try{
+      const c=window.claude&&window.claude.use?await window.claude.use("sample"):null;
+      if(!c){out.innerHTML='<p class="note">El traductor inteligente no está disponible en este navegador. Prueba abriendo la página con tu sesión de Claude. Las demás secciones funcionan normal.</p>';return}
+      const r=await c.json("Eres profesor de inglés para hispanohablantes principiantes. Texto del usuario, en español o en inglés; puede ser una frase o un diálogo con varias líneas:\n\n"+txt+"\n\nDevuelve SOLO JSON con este formato: {\"lines\":[{\"en\":\"línea en inglés natural (si el texto ya estaba en inglés, corrígelo si hace falta)\",\"pron\":\"pronunciación del inglés escrita para que la lea un hispanohablante, con la sílaba tónica acentuada, por ejemplo: jáu ar iú\",\"es\":\"traducción al español\"}]}. Una entrada por frase o línea de diálogo. No agregues nada fuera del JSON.",{cache:false});
+      const ls=(r&&r.lines)||[];if(!ls.length)throw new Error("vacio");
+      out.innerHTML="";
+      const h=document.createElement("h2"),g=document.createElement("div"),w=document.createElement("span");g.className="grid one";h.innerHTML="<span>Resultado en inglés</span>";
+      const cl=x=>String(x||"").replace(/\|/g,"/").replace(/[<>]/g,"");
+      const bs=ls.map(l=>{const b=row([cl(l.en),cl(l.pron),cl(l.es)].join("|"));g.appendChild(b);return [cl(l.en),b]});
+      const a=document.createElement("button");a.textContent="Escuchar todo";a.onclick=()=>{const gg=i=>{if(i<bs.length)speak(bs[i][0],bs[i][1],()=>gg(i+1))};gg(0)};
+      const cp=document.createElement("button");cp.textContent="Copiar inglés";cp.onclick=async()=>{try{await navigator.clipboard.writeText(bs.map(x=>x[0]).join("\n"));cp.textContent="Copiado"}catch(e){cp.textContent="No se pudo copiar"}};
+      w.appendChild(a);w.appendChild(cp);h.appendChild(w);out.appendChild(h);out.appendChild(g);
+    }catch(e){out.innerHTML='<p class="note">'+(e&&e.code==="not_granted"?"Necesitas permitir el acceso a Claude para traducir.":e&&e.code==="rate_limited"?"Demasiadas consultas seguidas. Espera un momento.":"No pude traducir esto. Intenta de nuevo.")+'</p>'}
+    finally{go.disabled=false}
+  };
+}
+const synth=window.speechSynthesis;let slow=false,voice=null,tok=0,cur=0;
+function pick(){if(!synth)return;const v=synth.getVoices().filter(x=>/^en[-_]/i.test(x.lang));voice=v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null}
+if(synth){pick();synth.onvoiceschanged=pick}
+function speak(t,el,done){if(!synth){alert("Tu navegador no tiene voz para audio.");return}synth.cancel();document.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));const my=++tok,u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?.55:.9;if(el)el.classList.add("on");u.onend=u.onerror=()=>{if(el)el.classList.remove("on");if(my===tok&&done)done()};synth.speak(u)}
+function row(s){const [en,p,es,say]=s.split("|"),b=document.createElement("button");b.className="r";b.innerHTML='<span class="en">'+en+'</span>'+(p?'<span class="p">'+p+'</span>':'')+'<span class="s">'+es+'</span>';b.onclick=()=>speak(say||en.replace(/^\d+(st|nd|rd|th) /,""),b);return b}
+function render(){
+  const nav=document.getElementById("nav"),app=document.getElementById("app");nav.innerHTML="";app.innerHTML="";
+  T.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.t;b.setAttribute("aria-pressed",i===cur&&!query);b.onclick=()=>{synth&&synth.cancel();cur=i;query="";document.getElementById("sq").value="";render();window.scrollTo(0,0)};nav.appendChild(b)});
+  if(query.trim()){found(app);return}
+  const s=T[cur];if(s.tr){tool(app);return}
+  const n=document.createElement("p");n.className="note";n.textContent=s.n;app.appendChild(n);
+  s.g.forEach(([title,items,mode])=>{
+    const h=document.createElement("h2"),g=document.createElement("div");h.innerHTML="<span>"+title+"</span>";g.className="grid"+(mode==="d"?" one":"");
+    const btns=items.map(it=>{const r=row(it);g.appendChild(r);return [it,r]});
+    if(mode==="d"){const a=document.createElement("button");a.textContent="Escuchar todo";a.onclick=()=>{const go=i=>{if(i<btns.length)speak(btns[i][0].split("|")[0],btns[i][1],()=>go(i+1))};go(0)};h.appendChild(a)}
+    app.appendChild(h);app.appendChild(g)});
+  const f=document.createElement("footer");f.textContent="El audio usa la voz en inglés de tu dispositivo, así que puede variar un poco entre teléfonos y computadoras.";app.appendChild(f);
+}
+let query="";
+const nz=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function found(app){
+  const q=nz(query.trim()),res=[];let total=0;
+  T.forEach(s=>{if(s.tr)return;const hits=[];s.g.forEach(([gt,items])=>items.forEach(it=>{if(nz(it).includes(q)&&!hits.includes(it))hits.push(it)}));if(hits.length){total+=hits.length;res.push([s.t,hits])}});
+  const n=document.createElement("p");n.className="note";app.appendChild(n);
+  if(!total){n.textContent="No encontré resultados. Prueba con otra palabra o escríbela en el Traductor.";const b=document.createElement("button");b.className="go";b.textContent="Ir al Traductor";b.onclick=()=>{cur=T.findIndex(x=>x.tr);query="";document.getElementById("sq").value="";render()};app.appendChild(b);return}
+  n.textContent=total+(total===1?" resultado":" resultados")+". Toca uno para escucharlo.";
+  res.forEach(([t,hits])=>{const h=document.createElement("h2"),g=document.createElement("div");h.innerHTML="<span>"+t+"</span>";g.className="grid";hits.slice(0,40).forEach(it=>g.appendChild(row(it)));app.appendChild(h);app.appendChild(g)});
+}
+document.getElementById("sq").oninput=e=>{query=e.target.value;synth&&synth.cancel();render()};
+document.getElementById("sp").onclick=e=>{slow=!slow;e.currentTarget.setAttribute("aria-pressed",slow)};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil del estudiante de ENGLISH MASTER con su nivel CEFR, metas y tema preferido.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "cefrLevel": { "type": "string", "enum": ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"] },
+        "dailyGoalMinutes": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "lastStudyDate": { "type": "string", "maxLength": 32 },
+        "themePreference": { "type": "string", "enum": ["light", "dark"] },
+        "totalMinutesStudied": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "cefrLevel", "dailyGoalMinutes", "streakDays", "themePreference", "totalMinutesStudied", "createdAt", "updatedAt"]
+    },
+    "VocabularyEntry": {
+      "title": "VocabularyEntry",
+      "description": "Palabra, verbo o expresión aprendida con traducción, pronunciación sencilla, ejemplos y estado de repetición espaciada.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "english": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "normalizedEnglish": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "spanish": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "simplePronunciation": { "type": "string", "maxLength": 500 },
+        "ipa": { "type": "string", "maxLength": 200 },
+        "exampleEn": { "type": "string", "maxLength": 600 },
+        "exampleEs": { "type": "string", "maxLength": 600 },
+        "partOfSpeech": { "type": "string", "maxLength": 60 },
+        "cefrLevel": { "type": "string", "enum": ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"] },
+        "source": { "type": "string", "enum": ["translator", "university", "dictionary", "ocr", "tutor"] },
+        "masteryStatus": { "type": "string", "enum": ["nuevo", "en_aprendizaje", "dominado"] },
+        "srsIntervalDays": { "type": "number" },
+        "srsEaseFactor": { "type": "number" },
+        "srsRepetitions": { "type": "integer" },
+        "nextReviewAt": { "type": "string", "maxLength": 40 },
+        "lastResult": { "type": "string", "enum": ["correct", "hard", "wrong", "none"] },
+        "mistakeCount": { "type": "integer" },
+        "linkedNoteIds": { "type": "array" },
+        "contextNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "english", "normalizedEnglish", "spanish", "simplePronunciation", "exampleEn", "exampleEs", "partOfSpeech", "cefrLevel", "source", "masteryStatus", "srsIntervalDays", "srsEaseFactor", "srsRepetitions", "nextReviewAt", "lastResult", "mistakeCount", "linkedNoteIds", "createdAt", "updatedAt"]
+    },
+    "VerbProgress": {
+      "title": "VerbProgress",
+      "description": "Estado de estudio, dominio y correcciones de verbos del diccionario.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "base": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "past": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "participle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "gerund": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "thirdPerson": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "spanish": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "masteryStatus": { "type": "string", "enum": ["nuevo", "en_aprendizaje", "dominado"] },
+        "isCustom": { "type": "boolean" },
+        "practiceCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "base", "past", "participle", "gerund", "thirdPerson", "spanish", "masteryStatus", "isCustom", "practiceCount", "updatedAt"]
+    },
+    "UniversityNote": {
+      "title": "UniversityNote",
+      "description": "Apunte académico de Mi Universidad organizado por ciclo, curso, unidad, semana y tema.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "academicCycle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "course": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "unit": { "type": "string", "maxLength": 80 },
+        "week": { "type": "string", "maxLength": 40 },
+        "classDate": { "type": "string", "maxLength": 32 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "classTitle": { "type": "string", "maxLength": 160 },
+        "professor": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "explanationEs": { "type": "string", "maxLength": 3000 },
+        "englishContent": { "type": "string", "maxLength": 3000 },
+        "translationEs": { "type": "string", "maxLength": 3000 },
+        "pronunciation": { "type": "string", "maxLength": 1500 },
+        "examples": { "type": "array" },
+        "difficulty": { "type": "string", "enum": ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"] },
+        "masteryStatus": { "type": "string", "enum": ["nuevo", "en_aprendizaje", "dominado"] },
+        "inputMethod": { "type": "string", "enum": ["escrito", "voz", "foto"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "academicCycle", "course", "topic", "category", "title", "explanationEs", "englishContent", "translationEs", "difficulty", "masteryStatus", "inputMethod", "createdAt", "updatedAt"]
+    },
+    "AssessmentResult": {
+      "title": "AssessmentResult",
+      "description": "Resultado histórico de evaluaciones y exámenes de inglés.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "cefrLevel": { "type": "string", "enum": ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"] },
+        "scorePercent": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "weakTopics": { "type": "array" },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "assessmentType", "cefrLevel", "scorePercent", "correctCount", "totalCount", "weakTopics", "durationSeconds", "createdAt"]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Registro diario de actividad para métricas semanales y mensuales.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 32 },
+        "minutes": { "type": "integer" },
+        "wordsLearned": { "type": "integer" },
+        "reviewsCompleted": { "type": "integer" },
+        "examsCompleted": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "date", "minutes", "wordsLearned", "reviewsCompleted", "examsCompleted", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado del usuario autenticado (aislado por propietario)."
+    },
+    "/users/{userId}/vocabulary/{vocabId}": {
+      "schema": { "$ref": "#/entities/VocabularyEntry" },
+      "description": "Vocabulario personal y sistema de repetición espaciada del usuario."
+    },
+    "/users/{userId}/verbProgress/{verbId}": {
+      "schema": { "$ref": "#/entities/VerbProgress" },
+      "description": "Progreso de verbos, estado de dominio y verbos personalizados del usuario."
+    },
+    "/users/{userId}/universityNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/UniversityNote" },
+      "description": "Apuntes del cuaderno universitario organizados por ciclo, curso y clase."
+    },
+    "/users/{userId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AssessmentResult" },
+      "description": "Historial de exámenes, calificaciones y temas por reforzar."
+    },
+    "/users/{userId}/studyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "Registro diario de estudio para gráficos de progreso semanal y mensual."
+    }
+  }
+}

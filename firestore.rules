@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCefr(lvl) {
+      return lvl in ['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidMastery(st) {
+      return st in ['nuevo', 'en_aprendizaje', 'dominado'];
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // Entity 1: UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'cefrLevel', 'dailyGoalMinutes',
+        'streakDays', 'lastStudyDate', 'themePreference', 'totalMinutesStudied',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'cefrLevel', 'dailyGoalMinutes',
+        'streakDays', 'lastStudyDate', 'themePreference', 'totalMinutesStudied',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+      && isValidCefr(data.cefrLevel)
+      && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 240
+      && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000
+      && data.lastStudyDate is string && data.lastStudyDate.size() <= 32
+      && data.themePreference in ['light', 'dark']
+      && data.totalMinutesStudied is int && data.totalMinutesStudied >= 0 && data.totalMinutesStudied <= 1000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Entity 2: VocabularyEntry
+    function isValidVocabularyEntry(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'english', 'normalizedEnglish', 'spanish',
+        'simplePronunciation', 'exampleEn', 'exampleEs', 'partOfSpeech',
+        'cefrLevel', 'source', 'masteryStatus', 'srsIntervalDays',
+        'srsEaseFactor', 'srsRepetitions', 'nextReviewAt', 'lastResult',
+        'mistakeCount', 'linkedNoteIds', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'english', 'normalizedEnglish', 'spanish',
+        'simplePronunciation', 'ipa', 'exampleEn', 'exampleEs', 'partOfSpeech',
+        'cefrLevel', 'source', 'masteryStatus', 'srsIntervalDays',
+        'srsEaseFactor', 'srsRepetitions', 'nextReviewAt', 'lastResult',
+        'mistakeCount', 'linkedNoteIds', 'contextNotes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.english is string && data.english.size() >= 1 && data.english.size() <= 400
+      && data.normalizedEnglish is string && data.normalizedEnglish.size() >= 1 && data.normalizedEnglish.size() <= 400
+      && data.spanish is string && data.spanish.size() >= 1 && data.spanish.size() <= 600
+      && data.simplePronunciation is string && data.simplePronunciation.size() <= 500
+      && (!('ipa' in data) || (data.ipa is string && data.ipa.size() <= 200))
+      && data.exampleEn is string && data.exampleEn.size() <= 600
+      && data.exampleEs is string && data.exampleEs.size() <= 600
+      && data.partOfSpeech is string && data.partOfSpeech.size() >= 1 && data.partOfSpeech.size() <= 60
+      && isValidCefr(data.cefrLevel)
+      && data.source in ['translator', 'university', 'dictionary', 'ocr', 'tutor']
+      && isValidMastery(data.masteryStatus)
+      && data.srsIntervalDays is number && data.srsIntervalDays >= 0 && data.srsIntervalDays <= 3650
+      && data.srsEaseFactor is number && data.srsEaseFactor >= 1.0 && data.srsEaseFactor <= 5.0
+      && data.srsRepetitions is int && data.srsRepetitions >= 0 && data.srsRepetitions <= 1000
+      && data.nextReviewAt is string && data.nextReviewAt.size() <= 40
+      && data.lastResult in ['correct', 'hard', 'wrong', 'none']
+      && data.mistakeCount is int && data.mistakeCount >= 0 && data.mistakeCount <= 10000
+      && isValidStringList(data.linkedNoteIds, 20)
+      && (!('contextNotes' in data) || (data.contextNotes is string && data.contextNotes.size() <= 1000))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Entity 3: VerbProgress
+    function isValidVerbProgress(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'base', 'past', 'participle', 'gerund',
+        'thirdPerson', 'spanish', 'masteryStatus', 'isCustom', 'practiceCount', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'base', 'past', 'participle', 'gerund',
+        'thirdPerson', 'spanish', 'masteryStatus', 'isCustom', 'practiceCount', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.base is string && data.base.size() >= 1 && data.base.size() <= 80
+      && data.past is string && data.past.size() >= 1 && data.past.size() <= 100
+      && data.participle is string && data.participle.size() >= 1 && data.participle.size() <= 100
+      && data.gerund is string && data.gerund.size() >= 1 && data.gerund.size() <= 100
+      && data.thirdPerson is string && data.thirdPerson.size() >= 1 && data.thirdPerson.size() <= 100
+      && data.spanish is string && data.spanish.size() >= 1 && data.spanish.size() <= 200
+      && isValidMastery(data.masteryStatus)
+      && data.isCustom is bool
+      && data.practiceCount is int && data.practiceCount >= 0 && data.practiceCount <= 100000
+      && data.updatedAt is timestamp;
+    }
+
+    // Entity 4: UniversityNote
+    function isValidUniversityNote(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'academicCycle', 'course', 'unit', 'week', 'classDate',
+        'topic', 'classTitle', 'professor', 'category', 'title',
+        'explanationEs', 'englishContent', 'translationEs', 'pronunciation',
+        'examples', 'difficulty', 'masteryStatus', 'inputMethod', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'academicCycle', 'course', 'unit', 'week', 'classDate',
+        'topic', 'classTitle', 'professor', 'category', 'title',
+        'explanationEs', 'englishContent', 'translationEs', 'pronunciation',
+        'examples', 'difficulty', 'masteryStatus', 'inputMethod', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.academicCycle is string && data.academicCycle.size() >= 1 && data.academicCycle.size() <= 80
+      && data.course is string && data.course.size() >= 1 && data.course.size() <= 120
+      && data.unit is string && data.unit.size() <= 80
+      && data.week is string && data.week.size() <= 40
+      && data.classDate is string && data.classDate.size() <= 32
+      && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 160
+      && data.classTitle is string && data.classTitle.size() <= 160
+      && data.professor is string && data.professor.size() <= 120
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.explanationEs is string && data.explanationEs.size() <= 3000
+      && data.englishContent is string && data.englishContent.size() <= 3000
+      && data.translationEs is string && data.translationEs.size() <= 3000
+      && data.pronunciation is string && data.pronunciation.size() <= 1500
+      && isValidStringList(data.examples, 15)
+      && isValidCefr(data.difficulty)
+      && isValidMastery(data.masteryStatus)
+      && data.inputMethod in ['escrito', 'voz', 'foto']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Entity 5: AssessmentResult
+    function isValidAssessmentResult(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'assessmentType', 'cefrLevel', 'scorePercent',
+        'correctCount', 'totalCount', 'weakTopics', 'durationSeconds', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'assessmentType', 'cefrLevel', 'scorePercent',
+        'correctCount', 'totalCount', 'weakTopics', 'durationSeconds', 'createdAt'
+      ])
+      && isValidId(data.id)
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.assessmentType is string && data.assessmentType.size() >= 1 && data.assessmentType.size() <= 60
+      && isValidCefr(data.cefrLevel)
+      && data.scorePercent is number && data.scorePercent >= 0 && data.scorePercent <= 100
+      && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 200
+      && data.totalCount is int && data.totalCount >= 1 && data.totalCount <= 200
+      && isValidStringList(data.weakTopics, 15)
+      && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+      && data.createdAt is timestamp;
+    }
+
+    // Entity 6: StudyLog
+    function isValidStudyLog(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'date', 'minutes', 'wordsLearned',
+        'reviewsCompleted', 'examsCompleted', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'date', 'minutes', 'wordsLearned',
+        'reviewsCompleted', 'examsCompleted', 'updatedAt'
+      ])
+      && isValidId(data.id)
+      && data.id.size() <= 32
+      && isValidId(data.ownerId)
+      && data.ownerId == request.auth.uid
+      && data.date is string && data.date.size() >= 8 && data.date.size() <= 32
+      && data.minutes is int && data.minutes >= 0 && data.minutes <= 1440
+      && data.wordsLearned is int && data.wordsLearned >= 0 && data.wordsLearned <= 5000
+      && data.reviewsCompleted is int && data.reviewsCompleted >= 0 && data.reviewsCompleted <= 5000
+      && data.examsCompleted is int && data.examsCompleted >= 0 && data.examsCompleted <= 500
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'cefrLevel', 'dailyGoalMinutes', 'themePreference', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['streakDays', 'lastStudyDate', 'totalMinutesStudied', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      match /vocabulary/{vocabId} {
+        allow get: if isValidId(userId) && isValidId(vocabId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(vocabId)
+          && isOwner(userId)
+          && isValidVocabularyEntry(incoming())
+          && incoming().id == vocabId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(vocabId)
+          && isOwner(userId)
+          && isValidVocabularyEntry(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['masteryStatus', 'srsIntervalDays', 'srsEaseFactor', 'srsRepetitions', 'nextReviewAt', 'lastResult', 'mistakeCount', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['spanish', 'simplePronunciation', 'ipa', 'exampleEn', 'exampleEs', 'partOfSpeech', 'cefrLevel', 'linkedNoteIds', 'contextNotes', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(vocabId) && isOwner(userId);
+      }
+
+      match /verbProgress/{verbId} {
+        allow get: if isValidId(userId) && isValidId(verbId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(verbId)
+          && isOwner(userId)
+          && isValidVerbProgress(incoming())
+          && incoming().id == verbId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(verbId)
+          && isOwner(userId)
+          && isValidVerbProgress(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['masteryStatus', 'practiceCount', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['base', 'past', 'participle', 'gerund', 'thirdPerson', 'spanish', 'masteryStatus', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(verbId) && isOwner(userId);
+      }
+
+      match /universityNotes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(noteId)
+          && isOwner(userId)
+          && isValidUniversityNote(incoming())
+          && incoming().id == noteId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(noteId)
+          && isOwner(userId)
+          && isValidUniversityNote(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['masteryStatus', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'academicCycle', 'course', 'unit', 'week', 'classDate', 'topic',
+              'classTitle', 'professor', 'category', 'title', 'explanationEs',
+              'englishContent', 'translationEs', 'pronunciation', 'examples',
+              'difficulty', 'masteryStatus', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+      }
+
+      match /assessments/{assessmentId} {
+        allow get: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(assessmentId)
+          && isOwner(userId)
+          && isValidAssessmentResult(incoming())
+          && incoming().id == assessmentId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(assessmentId) && isOwner(userId);
+      }
+
+      match /studyLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidStudyLog(incoming())
+          && incoming().id == logId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidStudyLog(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().date == existing().date
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['minutes', 'wordsLearned', 'reviewsCompleted', 'examsCompleted', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+  }
+}

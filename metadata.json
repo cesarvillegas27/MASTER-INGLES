@@ -1,0 +1,6 @@
+{
+  "name": "ENGLISH MASTER",
+  "description": "Mi entrenador personal de inglés: traductor inteligente por texto, voz y foto, diccionario de más de 200 verbos, cuaderno universitario, profesor virtual Feynman, laboratorio de pronunciación, gramática, repetición espaciada y evaluaciones.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
