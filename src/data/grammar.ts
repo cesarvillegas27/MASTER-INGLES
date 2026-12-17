@@ -345,3 +345,9 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
     ],
   },
 ];
+
+for (const topic of GRAMMAR_TOPICS) {
+  for (const ex of topic.examples) {
+    ex.pron = ex.pron.toLowerCase();
+  }
+}

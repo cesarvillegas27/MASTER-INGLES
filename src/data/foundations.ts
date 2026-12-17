@@ -21,7 +21,7 @@ export interface FoundationSection {
 const parseItems = (raw: string[]): FoundationItem[] =>
   raw.map((s) => {
     const [en, pron, es, say] = s.split('|');
-    return { en, pron, es, say };
+    return { en, pron: (pron || '').toLowerCase(), es, say };
   });
 
 const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -30,7 +30,7 @@ const LE = 'apple,ball,cat,dog,egg,fish,game,house,ice,juice,key,lemon,milk,name
 const LS = 'ay,bee,see,dee,ee,eff,gee,aitch,eye,jay,kay,el,em,en,oh,pee,cue,are,ess,tee,you,vee,double you,ex,why,zee'.split(',');
 const abcItems: FoundationItem[] = L.map((c, i) => ({
   en: c,
-  pron: LP[i],
+  pron: LP[i].toLowerCase(),
   es: `ej.: ${LE[i]}`,
   say: LS[i],
 }));
@@ -64,7 +64,7 @@ TW.forEach((x, k) => {
 });
 numberGroups.push({
   title: '100',
-  items: [{ en: 'one hundred', pron: 'uán JÓN-dred', es: '100' }],
+  items: [{ en: 'one hundred', pron: 'uán jón-dred', es: '100' }],
 });
 
 export const FOUNDATION_SECTIONS: FoundationSection[] = [

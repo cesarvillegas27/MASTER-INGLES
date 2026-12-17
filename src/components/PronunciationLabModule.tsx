@@ -33,7 +33,7 @@ const DRILLS: DrillItem[] = [
     id: 'p3',
     category: 'Sonido V vs B',
     en: 'Every student has a very good voice.',
-    pron: 'ÉV-ri STIÚ-dent jas a VÉ-ri gud vóis',
+    pron: 'év-ri stiú-dent jas a vé-ri gud vóis',
     es: 'Cada estudiante tiene muy buena voz.',
     focusTipEs: 'Para la "v" en very y voice, apoya los dientes superiores sobre el labio inferior.',
   },
@@ -41,7 +41,7 @@ const DRILLS: DrillItem[] = [
     id: 'p4',
     category: 'S inicial sin "e"',
     en: 'She speaks Spanish at school.',
-    pron: 'shi spiiks SPÁ-nish at skul',
+    pron: 'shi spiiks spá-nish at skul',
     es: 'Ella habla español en el colegio.',
     focusTipEs: 'Evita decir "espeak" o "eschool"; empieza directamente con el sonido sssss.',
   },
@@ -49,15 +49,15 @@ const DRILLS: DrillItem[] = [
     id: 'p5',
     category: 'Universidad',
     en: 'Could you explain that grammar rule again, please?',
-    pron: 'kud iú ik-SPLÉIN dat GRÁ-mar rul a-GUÉN plíis',
+    pron: 'kud iú ik-spléin dat grá-mar rul a-guén plíis',
     es: '¿Podrías explicar esa regla gramatical otra vez, por favor?',
-    focusTipEs: 'Enlaza "could you" suavemente y marca la tónica en SPLÉIN.',
+    focusTipEs: 'Enlaza "could you" suavemente y marca la tónica en spléin.',
   },
   {
     id: 'p6',
     category: 'Trabajo y Entrevista',
     en: 'I have worked on several team projects this year.',
-    pron: 'ái jav uérkt on SÉ-ve-ral tiim PRÓ-yekts dis íer',
+    pron: 'ái jav uérkt on sé-ve-ral tiim pró-yekts dis íer',
     es: 'He trabajado en varios proyectos de equipo este año.',
     focusTipEs: 'En "worked", la terminación -ed suena como una "t" corta: uérkt.',
   },
@@ -65,7 +65,7 @@ const DRILLS: DrillItem[] = [
     id: 'p7',
     category: 'Viajes y Compras',
     en: 'How much does a round-trip ticket cost?',
-    pron: 'jáu mach das a ráund-trip TÍ-ket kost',
+    pron: 'jáu mach das a ráund-trip tí-ket kost',
     es: '¿Cuánto cuesta un boleto de ida y vuelta?',
     focusTipEs: 'Sube ligeramente la entonación al final si deseas sonar cordial.',
   },
@@ -244,7 +244,7 @@ export function PronunciationLabModule() {
             {!customPhrase && (
               <div className="space-y-1 pt-1">
                 <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                  Guía de lectura: {selectedDrill.pron}
+                  Guía de lectura: {selectedDrill.pron.toLowerCase()}
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   Traducción: {selectedDrill.es} · Consejo: {selectedDrill.focusTipEs}

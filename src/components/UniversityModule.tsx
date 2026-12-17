@@ -231,7 +231,7 @@ export function UniversityModule() {
           data.items.map((i: { spanish: string }) => i.spanish).join(' · ')
         );
         setPronunciation(
-          data.items.map((i: { simplePronunciation: string }) => i.simplePronunciation).join(' · ')
+          data.items.map((i: { simplePronunciation: string }) => i.simplePronunciation.toLowerCase()).join(' · ')
         );
         if (!explanationEs && first.grammarNote) setExplanationEs(first.grammarNote);
         if (!examplesText && first.exampleEn) {
@@ -704,7 +704,7 @@ export function UniversityModule() {
                   </div>
                   {note.pronunciation && (
                     <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      Pronunciación: {note.pronunciation}
+                      Pronunciación: {note.pronunciation.toLowerCase()}
                     </p>
                   )}
                   {note.translationEs && (

@@ -157,7 +157,7 @@ export function SpacedRepetitionModule() {
                     </div>
                     {currentCard.simplePronunciation && (
                       <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                        {currentCard.simplePronunciation}
+                        {currentCard.simplePronunciation.toLowerCase()}
                       </p>
                     )}
                     {currentCard.exampleEn && (
@@ -230,7 +230,7 @@ export function SpacedRepetitionModule() {
                     </td>
                     <td className="py-3 px-4 text-slate-700 dark:text-slate-300">{v.spanish}</td>
                     <td className="py-3 px-4 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                      {v.simplePronunciation}
+                      {v.simplePronunciation.toLowerCase()}
                     </td>
                     <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-400">
                       {v.masteryStatus.replace('_', ' ')}

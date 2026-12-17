@@ -615,7 +615,7 @@ export function TranslatorModule({ prefillQuery }: TranslatorProps) {
                         {item.spanish}
                       </p>
                       <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                        Pronunciación sencilla: {item.simplePronunciation}
+                        Pronunciación sencilla: {item.simplePronunciation.toLowerCase()}
                       </p>
                     </div>
 

@@ -121,7 +121,7 @@ export function FoundationsModule() {
                       </div>
                       {item.pron && (
                         <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pl-6">
-                          {item.pron}
+                          {item.pron.toLowerCase()}
                         </p>
                       )}
                       <p className="text-xs text-slate-600 dark:text-slate-400 pl-6">

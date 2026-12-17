@@ -61,7 +61,7 @@ export function TutorModule() {
       replyEs:
         '¡Hola! Soy tu entrenador personal de inglés. Usaremos el método Feynman: te explicaré cada tema de forma sencilla, veremos ejemplos reales y luego te pediré que me lo expliques o respondas con tus propias palabras para reforzar lo que aún no dominas.',
       replyEn: 'What topic would you like to master today?',
-      replyEnPron: 'uát TÓ-pik uud iú láik tu MÁS-ter tu-DÉI',
+      replyEnPron: 'uát tó-pik uud iú láik tu más-ter tu-déi',
       text: '¡Hola! Usaremos el método Feynman paso a paso.',
       nextPromptHint: 'Escribe "Explícame este tema desde cero" o responde en inglés.',
       corrections: [],
@@ -359,7 +359,7 @@ export function TutorModule() {
                         </div>
                         {turn.replyEnPron && (
                           <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                            Pronunciación: {turn.replyEnPron}
+                            Pronunciación: {turn.replyEnPron.toLowerCase()}
                           </p>
                         )}
                       </div>
@@ -513,7 +513,7 @@ export function TutorModule() {
                   {writingEval.correctedVersion}
                 </p>
                 <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                  Pronunciación: {writingEval.correctedPronunciation}
+                  Pronunciación: {writingEval.correctedPronunciation.toLowerCase()}
                 </p>
               </div>
               {writingEval.mistakes.length > 0 && (

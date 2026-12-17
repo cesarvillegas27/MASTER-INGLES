@@ -106,15 +106,15 @@ export function VerbDictionaryModule() {
     await addOrEditCustomVerb({
       id: editingId,
       base: formBase.trim(),
-      basePron: formBase.trim(),
+      basePron: formBase.trim().toLowerCase(),
       past: formPast.trim(),
-      pastPron: formPast.trim(),
+      pastPron: formPast.trim().toLowerCase(),
       participle: formParticiple.trim(),
-      participlePron: formParticiple.trim(),
+      participlePron: formParticiple.trim().toLowerCase(),
       gerund: formGerund.trim(),
-      gerundPron: formGerund.trim(),
+      gerundPron: formGerund.trim().toLowerCase(),
       thirdPerson: formThird.trim(),
-      thirdPersonPron: formThird.trim(),
+      thirdPersonPron: formThird.trim().toLowerCase(),
       spanish: formSpanish.trim(),
       isRegular: false,
       level: 'intermedio',
@@ -362,7 +362,7 @@ export function VerbDictionaryModule() {
                       </td>
                       <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300">{row.es}</td>
                       <td className="py-2.5 px-3 font-semibold text-emerald-700 dark:text-emerald-400">
-                        {row.pron}
+                        {row.pron.toLowerCase()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <button

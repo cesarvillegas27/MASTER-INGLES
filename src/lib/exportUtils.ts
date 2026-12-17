@@ -29,7 +29,7 @@ export function exportVocabularyToCsv(vocab: VocabularyEntry[]) {
     [
       v.english,
       v.spanish,
-      v.simplePronunciation,
+      (v.simplePronunciation || '').toLowerCase(),
       v.exampleEn,
       v.exampleEs,
       v.partOfSpeech,
@@ -56,7 +56,7 @@ export function exportStudyDataToExcel(
   const vocabRows = vocab.map((v) => ({
     Inglés: v.english,
     Español: v.spanish,
-    'Pronunciación sencilla': v.simplePronunciation,
+    'Pronunciación sencilla': (v.simplePronunciation || '').toLowerCase(),
     IPA: v.ipa || '',
     'Ejemplo en inglés': v.exampleEn,
     'Traducción ejemplo': v.exampleEs,
@@ -77,7 +77,7 @@ export function exportStudyDataToExcel(
     Título: n.title,
     'Contenido en inglés': n.englishContent,
     Traducción: n.translationEs,
-    Pronunciación: n.pronunciation,
+    Pronunciación: (n.pronunciation || '').toLowerCase(),
     Explicación: n.explanationEs,
     Nivel: n.difficulty,
     Estado: n.masteryStatus,
@@ -130,7 +130,7 @@ export function exportStudyDataToPdf(
     addLine(`Vocabulario guardado (${vocab.length})`, 13, true, 18);
     vocab.slice(0, 100).forEach((v, i) => {
       addLine(
-        `${i + 1}. ${v.english} [${v.simplePronunciation}] — ${v.spanish}`,
+        `${i + 1}. ${v.english} [${(v.simplePronunciation || '').toLowerCase()}] — ${v.spanish}`,
         10,
         true,
         13

@@ -301,7 +301,7 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, onTranslateQuer
                     </p>
                     {hit.pronunciation && (
                       <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400">
-                        Pronunciación: {hit.pronunciation}
+                        Pronunciación: {hit.pronunciation.toLowerCase()}
                       </p>
                     )}
                   </div>

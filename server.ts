@@ -81,7 +81,7 @@ app.post("/api/translate", async (req, res) => {
       system_instruction:
         "Eres un profesor experto de inglés para hispanohablantes (niveles Pre-A1 a C2). " +
         "Responde SIEMPRE en JSON válido siguiendo exactamente el esquema pedido. " +
-        "REGLA OBLIGATORIA DE PRONUNCIACIÓN: En 'simplePronunciation', escribe cómo suena en inglés usando sílabas fáciles de leer para un hispanohablante, marcando la sílaba tónica en MAYÚSCULAS o con tilde (ej. 'Beautiful' -> 'BIÚ-ti-ful', 'How are you?' -> 'jáu ar iú', 'Wednesday' -> 'UÉNS-dei'). Nunca pongas únicamente IPA en 'simplePronunciation'. " +
+        "REGLA OBLIGATORIA DE PRONUNCIACIÓN: En 'simplePronunciation', escribe cómo suena en inglés usando sílabas fáciles de leer para un hispanohablante, TODO EN MINÚSCULAS (puedes usar tildes para marcar el acento si ayuda, ej. 'Beautiful' -> 'biú-ti-ful', 'How are you?' -> 'jáu ar iú', 'Wednesday' -> 'uéns-dei'). NUNCA uses letras mayúsculas ni únicamente IPA en 'simplePronunciation'. " +
         "Si el usuario escribió en inglés con errores ortográficos o gramaticales, corrígelo en el campo 'english' e indica la corrección en español en 'grammarNote'. " +
         "Si una palabra tiene múltiples significados según el contexto (ej. 'run', 'get', 'bank', 'book'), inclúyelos en 'contextMeanings'.",
       input:
@@ -143,6 +143,12 @@ app.post("/api/translate", async (req, res) => {
     });
 
     const parsed = JSON.parse(cleanJsonResponse(interaction.output_text));
+    if (Array.isArray(parsed.items)) {
+      parsed.items = parsed.items.map((item: { simplePronunciation?: string }) => ({
+        ...item,
+        simplePronunciation: String(item.simplePronunciation || "").toLowerCase(),
+      }));
+    }
     res.json(parsed);
   } catch (err) {
     const { status, message } = getApiErrorDetails(err);
@@ -416,7 +422,7 @@ No avances demasiado rápido. Adapta todo al nivel ${level}. Temas débiles del 
       model: "gemini-4-hydrogen",
       system_instruction:
         `Eres el profesor particular personal de ENGLISH MASTER. Hablas en español para explicar y corregir, y en inglés claro para practicar. ` +
-        `Siempre incluyes pronunciación sencilla legible para hispanohablantes (ej. 'jáu ar iú').\n${modePrompt}`,
+        `Siempre incluyes pronunciación sencilla legible para hispanohablantes TODO EN MINÚSCULAS (ej. 'jáu ar iú', 'biú-ti-ful').\n${modePrompt}`,
       input: `${formattedHistory ? `Historial reciente:\n${formattedHistory}\n\n` : ""}Mensaje actual del estudiante: "${userMessage}"`,
       store: false,
       response_format: {
@@ -473,6 +479,15 @@ No avances demasiado rápido. Adapta todo al nivel ${level}. Temas débiles del 
     });
 
     const parsed = JSON.parse(cleanJsonResponse(interaction.output_text));
+    if (typeof parsed.replyEnPron === "string") {
+      parsed.replyEnPron = parsed.replyEnPron.toLowerCase();
+    }
+    if (Array.isArray(parsed.suggestedVocab)) {
+      parsed.suggestedVocab = parsed.suggestedVocab.map((sv: { simplePronunciation?: string }) => ({
+        ...sv,
+        simplePronunciation: String(sv.simplePronunciation || "").toLowerCase(),
+      }));
+    }
     res.json(parsed);
   } catch (err) {
     const { status, message } = getApiErrorDetails(err);
@@ -539,6 +554,15 @@ app.post("/api/generate-exam", async (req, res) => {
     });
 
     const parsed = JSON.parse(cleanJsonResponse(interaction.output_text));
+    if (Array.isArray(parsed.questions)) {
+      parsed.questions = parsed.questions.map((q: { pronunciationHint?: string }) => ({
+        ...q,
+        pronunciationHint:
+          typeof q.pronunciationHint === "string"
+            ? q.pronunciationHint.toLowerCase()
+            : q.pronunciationHint,
+      }));
+    }
     res.json(parsed);
   } catch (err) {
     const { status, message } = getApiErrorDetails(err);
@@ -560,7 +584,8 @@ app.post("/api/evaluate-writing", async (req, res) => {
     const interaction = await ai.interactions.create({
       model: "gemini-4-hydrogen",
       system_instruction:
-        "Eres un evaluador de escritura en inglés según rúbrica CEFR. Evalúa con amabilidad y rigor pedagógico en español.",
+        "Eres un evaluador de escritura en inglés según rúbrica CEFR. Evalúa con amabilidad y rigor pedagógico en español. " +
+        "Escribe 'correctedPronunciation' completamente en minúsculas para lectura sencilla de un hispanohablante.",
       input: `Nivel objetivo: ${level}. Consigna: "${promptTopic}". Texto del estudiante:\n"""\n${text}\n"""`,
       store: false,
       response_format: {
@@ -593,6 +618,9 @@ app.post("/api/evaluate-writing", async (req, res) => {
     });
 
     const parsed = JSON.parse(cleanJsonResponse(interaction.output_text));
+    if (typeof parsed.correctedPronunciation === "string") {
+      parsed.correctedPronunciation = parsed.correctedPronunciation.toLowerCase();
+    }
     res.json(parsed);
   } catch (err) {
     const { status, message } = getApiErrorDetails(err);
